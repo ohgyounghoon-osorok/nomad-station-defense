@@ -6,11 +6,11 @@ function offer(){shots=[];choosing=true;$('ot').textContent='WAVE '+wave+' CLEAR
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){paused=true;$('pause').textContent='▶';$('message').textContent='일시정지';}});
 $('jswarning').hidden=true;requestAnimationFrame(loop);
 
-function fitLandscape(){const v=window.visualViewport;const w=Math.floor(v?v.width:innerWidth),h=Math.floor(v?v.height:innerHeight);const rotate=h>w;const g=document.getElementById('game');g.style.setProperty('--gw',(rotate?h:w)+'px');g.style.setProperty('--gh',(rotate?w:h)+'px');g.classList.toggle('rotated',rotate);}
+function fitLandscape(){const v=window.visualViewport;const w=Math.floor(v?v.width:innerWidth),h=Math.floor(v?v.height:innerHeight);const g=document.getElementById('game');g.style.setProperty('--gw',w+'px');g.style.setProperty('--gh',h+'px');g.classList.remove('rotated');}
 fitLandscape();window.addEventListener('resize',fitLandscape);window.addEventListener('orientationchange',()=>{fitLandscape();setTimeout(fitLandscape,250)});if(window.visualViewport)window.visualViewport.addEventListener('resize',fitLandscape);
 async function tryLandscape(){try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}fitLandscape()}
 document.getElementById('full').onclick=async()=>{try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen()}catch(e){}await tryLandscape();};
-document.getElementById('start').addEventListener('click',tryLandscape);
+// Fullscreen may request landscape on supported browsers; starting a game never rotates a portrait page.
 
 let queue=[],research=0,ac=null,muted=false,nextMusic=0,beat=0,lastSfx=0;
 const specs=[['infantry','전투',30,3,1],['guardian','방어',40,3,4],['gunner','광선',55,4,6],['missile','미사일',80,5,9],['support','지원',50,3,10]];
