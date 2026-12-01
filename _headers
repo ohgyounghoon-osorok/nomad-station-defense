@@ -2,5 +2,7 @@
   Cache-Control: no-cache, must-revalidate
 /index.html
   Cache-Control: no-cache, must-revalidate
+/login.html
+  Cache-Control: no-cache, must-revalidate
 /manifest.webmanifest
   Cache-Control: no-cache

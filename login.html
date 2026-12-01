@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172238">
+  <title>계정 · NOMAD STATION DEFENSE</title>
+  <link rel="stylesheet" href="login.css?v=20">
+</head>
+<body>
+  <main class="account">
+    <p class="eyebrow">NOMAD STATION DEFENSE</p>
+    <h1>탐사 대원 계정</h1>
+    <p class="intro">게임은 계정 없이도 플레이할 수 있습니다. 계정 기능은 별도로 준비 중입니다.</p>
+    <p id="status" class="status" role="status" aria-live="polite">계정 연결 확인 중…</p>
+
+    <section id="signed-in" hidden>
+      <h2>로그인 완료</h2>
+      <p id="account-email"></p>
+      <p class="note">현재 게임 기록은 이 기기에 저장됩니다. 계정 간 기록 동기화는 아직 지원하지 않습니다.</p>
+      <button id="logout" type="button">로그아웃</button>
+    </section>
+
+    <section id="auth-section" hidden>
+      <div class="tabs" aria-label="계정 작업">
+        <button id="login-tab" type="button" aria-pressed="true">로그인</button>
+        <button id="signup-tab" type="button" aria-pressed="false">회원가입</button>
+      </div>
+      <form id="auth-form">
+        <label for="email">이메일</label>
+        <input id="email" type="email" inputmode="email" autocomplete="email" required>
+        <label for="password">비밀번호</label>
+        <input id="password" type="password" minlength="8" autocomplete="current-password" required>
+        <button id="submit" type="submit">로그인</button>
+      </form>
+      <button id="forgot" class="text-button" type="button">비밀번호 재설정 메일 받기</button>
+    </section>
+
+    <section id="token-section" hidden>
+      <h2 id="token-title">비밀번호 설정</h2>
+      <form id="token-form">
+        <label for="new-password">새 비밀번호 (8자 이상)</label>
+        <input id="new-password" type="password" minlength="8" autocomplete="new-password" required>
+        <button type="submit">비밀번호 설정</button>
+      </form>
+    </section>
+
+    <a class="guest" href="index.html">로그인 없이 게임으로 돌아가기</a>
+  </main>
+  <script src="login.bundle.js?v=20" defer></script>
+</body>
+</html>
