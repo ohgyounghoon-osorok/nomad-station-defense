@@ -4,7 +4,8 @@ const enemyVariants={
   jammer:{hp:.82,attack:.9,speed:.88,range:155,size:82},
   skimmer:{hp:.9,attack:1.04,speed:1.35,range:55,size:83},
   bulwark:{hp:1.55,attack:.9,speed:.72,range:48,size:94},
-  matriarch:{hp:1.65,attack:1.2,speed:.78,range:78,size:205}
+  matriarch:{hp:1.65,attack:1.2,speed:.78,range:78,size:205},
+  shield:{hp:1.45,attack:1.15,speed:.7,range:48,size:110}
 };
 for(const kind of Object.keys(enemyVariants)){
   const path='sprites/enemies/'+kind+'.png';
@@ -17,25 +18,25 @@ spawn=function(){
   originalSpawn15();
   const enemy=E[E.length-1];
   let kind;
-  if(boss)kind=stage===2?'matriarch':stage===1?'bulwark':null;
+  if(boss)kind=[null,'bulwark','matriarch','jammer','prowler','shield','skimmer','bulwark','matriarch','shield'][stage];
   else if(Math.random()<.38){
     const pool=stage===0?(wave>=7?['prowler','jammer']:wave>=4?['prowler']:[]):
       stage===1?(wave>=6?['skimmer','bulwark']:wave>=3?['skimmer']:[]):
-      wave>=5?['prowler','jammer','skimmer','bulwark']:['prowler','skimmer'];
+      (stage>=3?[[ 'jammer','skimmer'],['prowler','skimmer'],['jammer','bulwark'],['bulwark','skimmer'],['prowler','bulwark'],['jammer','prowler'],['bulwark','jammer','skimmer']][Math.min(6,stage-3)]:wave>=5?['prowler','jammer','skimmer','bulwark']:['prowler','skimmer']);
     kind=pool[Math.floor(Math.random()*pool.length)];
   }
   if(!kind)return;
   const spec=enemyVariants[kind];
   enemy.k=kind;
-  enemy.h*=spec.hp;enemy.max=enemy.h;
+  enemy.h*=spec.hp*(1+stage*.13);enemy.max=enemy.h;
   enemy.atk*=spec.attack;
   enemy.spd*=spec.speed;
   enemy.range=spec.range;
   enemy.size=boss?Math.max(195,spec.size):spec.size;
   if(boss){
-    enemy.armor=kind==='bulwark'?.8:1;
+    enemy.armor=kind==='bulwark'||kind==='shield'?.8:1;
     enemy.summons=0;
-    say(kind==='bulwark'?'중장갑 채굴 병기 접근!':'통신 군체의 여왕 접근!');
+    say('STAGE '+String(stage+1).padStart(2,'0')+' 보스 접근!');
   }
 };
 
@@ -44,7 +45,7 @@ spawn=function(){
 const originalUpdate18=update;
 update=function(dt){
   originalUpdate18(dt);
-  if(!running||stage!==2||wave!==10)return;
+  if(!running||![2,8].includes(stage)||wave!==10)return;
   const boss=E.find(e=>e.boss&&e.k==='matriarch');
   if(!boss)return;
   const thresholds=[.7,.35];

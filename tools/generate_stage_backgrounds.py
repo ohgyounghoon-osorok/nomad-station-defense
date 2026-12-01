@@ -66,3 +66,36 @@ def stage(tint,name):
 
 stage('#8d6a45','quarry')
 stage('#193858','relay')
+
+# Later sectors retain the established terrain but have distinct silhouettes,
+# lighting, structure spacing, and foreground markers.
+sectors=[
+ ('solar','#b68c3c','#eac566','solar'),('canyon','#7b4039','#f5a86e','canyon'),
+ ('lab','#405a70','#8ce4e6','lab'),('ice','#677c8e','#c3ebf5','ice'),
+ ('forge','#62363d','#ff9252','forge'),('vault','#39385c','#bdabf1','vault'),
+ ('core','#252c52','#ff7285','core')]
+for number,(name,tint,light,kind) in enumerate(sectors,4):
+    im=Image.blend(base,Image.new('RGB',base.size,tint),.42)
+    d=ImageDraw.Draw(im)
+    # Distinct skyline with a common pixel-art construction language.
+    for i in range(5):
+        x=38+i*247+(number%2)*21;y=145+(i%3)*31;top=y+(i%2)*42
+        if kind in ('canyon','ice'):
+            d.polygon([(x-25,350),(x+35,top-42),(x+125,top),(x+180,350)],fill='#6b5365' if kind=='canyon' else '#899aa8',outline='#2d3046',width=6)
+            d.line((x+35,top-42,x+80,350),fill=light,width=5)
+        elif kind=='solar':
+            d.rectangle((x,top,x+160,top+22),fill='#33445a',outline='#242b3d',width=5)
+            for j in range(5):d.rectangle((x+8+j*30,top+4,x+28+j*30,top+17),fill='#d9a64e')
+            d.line((x+80,top+23,x+80,350),fill='#495269',width=20)
+        elif kind=='core':
+            d.ellipse((x+15,top-65,x+145,top+66),fill='#683c58',outline=light,width=9)
+            d.rectangle((x+70,top-95,x+90,350),fill='#303b5a',outline='#20283c',width=5)
+        else:
+            d.rectangle((x,top,x+166,352),fill='#35445a' if kind=='lab' else '#494054',outline='#252a3c',width=7)
+            for j in range(3):d.rectangle((x+20+j*46,top+34,x+46+j*46,top+62),fill=light,outline='#252a3c',width=3)
+            if kind=='vault':d.arc((x-12,top-50,x+178,top+24),180,360,fill=light,width=9)
+            if kind=='forge':d.polygon([(x+75,top),(x+100,top-70),(x+125,top)],fill='#e17a4b')
+    for x in range(10,W,135):
+        d.rectangle((x,385,x+50,390),fill=light)
+        d.line((x+24,390,x+24,425),fill='#30364a',width=8)
+    im.quantize(colors=256,method=Image.Quantize.MEDIANCUT).save(OUT/(name+'.png'),optimize=True)
