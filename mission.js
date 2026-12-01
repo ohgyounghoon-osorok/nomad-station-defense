@@ -11,6 +11,7 @@ function startRescue(){
   const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
   const bar=document.createElement('div');bar.className='cards';
   lobby.append(title,info,cv,bar);
+  profile.rescueAttempts=(profile.rescueAttempts||0)+1;saveProfile();
 
   let x=70,health=100,battery=100,active=true,done=false,waiting=false;
   let last=performance.now(),scan=0,loot=0,enemy=null;
@@ -21,10 +22,16 @@ function startRescue(){
   function finishMission(success){
     if(done)return;
     done=true;
+    if(success){
+      profile.rescueSuccesses=(profile.rescueSuccesses||0)+1;
+      profile.rescueBestLoot=Math.max(profile.rescueBestLoot||0,loot);
+      profile.rescueBestHealth=Math.max(profile.rescueBestHealth||0,Math.ceil(health));
+    }
     if(success&&!profile.droneRecovered){
       profile.droneRecovered=true;profile.credits+=60+loot;saveProfile();
       message='회수 완료! 크레딧 +'+(60+loot);
     }else message=success?'재탐사 완료 · 첫 회 보상은 지급 완료':'긴급 귀환 · 보상 없음';
+    saveProfile();
   }
   const scout=button('피코 정찰 · 배터리 15',()=>{
     if(done||battery<15||scan>0)return;
@@ -42,6 +49,11 @@ function startRescue(){
     message='광물 회수 · 추가 보상 +'+reward+(scan>0?' (정찰 성공)':'');
   });
   const skip=button('계속 탐사',()=>{if(waiting&&!done){waiting=false;message='루크: 드론부터 회수하자.'}});
+  const repair=button('피코 응급 지원 · 배터리 20',()=>{
+    if(done||health>=100||battery<20)return;
+    battery-=20;health=Math.min(100,health+18);
+    message='피코: 루크의 보호 장비를 수리했어. HP +18';
+  });
   button('긴급 귀환',()=>finishMission(false));
   button('로비 복귀',()=>{active=false;showLobby('sub')});
 
@@ -110,6 +122,7 @@ function startRescue(){
     scout.disabled=done||battery<15||scan>0;
     collect.disabled=done||!waiting||battery<12&&scan<=0||battery<7;
     skip.disabled=done||!waiting;
+    repair.disabled=done||health>=100||battery<20;
     draw(t);
     requestAnimationFrame(frame);
   }

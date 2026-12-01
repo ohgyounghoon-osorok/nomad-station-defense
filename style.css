@@ -42,3 +42,5 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;backgr
   #lobby .cards:first-of-type button{flex:1 1 44%;min-height:44px;text-align:center}
   #lobby img{width:38px;height:38px;object-fit:contain}
 }
+
+#lobby .mission-summary{margin:4px 0;padding:10px 12px;border:1px solid #6b87a4;background:#233852;color:#dceafb;line-height:1.5;font-size:clamp(12px,1.3cqw,17px)}
