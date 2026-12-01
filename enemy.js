@@ -32,4 +32,26 @@ spawn=function(){
   enemy.spd*=spec.speed;
   enemy.range=spec.range;
   enemy.size=boss?Math.max(195,spec.size):spec.size;
+  if(boss){
+    enemy.armor=kind==='bulwark'?.8:1;
+    enemy.summons=0;
+    say(kind==='bulwark'?'중장갑 채굴 병기 접근!':'통신 군체의 여왕 접근!');
+  }
+};
+
+// The relay boss calls one escort at each health threshold. Its escorts do
+// not consume regular wave spawns, so defeating them is required for victory.
+const originalUpdate18=update;
+update=function(dt){
+  originalUpdate18(dt);
+  if(!running||stage!==2||wave!==10)return;
+  const boss=E.find(e=>e.boss&&e.k==='matriarch');
+  if(!boss)return;
+  const thresholds=[.7,.35];
+  while(boss.summons<thresholds.length&&boss.h<=boss.max*thresholds[boss.summons]){
+    boss.summons++;
+    const health=85+boss.summons*20;
+    E.push({k:'skimmer',boss:false,x:Math.min(930,boss.x+70),y:boss.y+(boss.summons===1?-55:55),h:health,max:health,atk:13,range:55,cd:0,spd:49,size:83});
+    say('호위 기계 병기 출현!');
+  }
 };
