@@ -170,7 +170,7 @@ function startRelaySurvey(){
     if(!active||!cv.isConnected)return;
     const dt=Math.min(.05,(t-last)/1000);last=t;
     if(!done&&!waiting){battery-=dt*.4;x+=dt*47;
-      if(node<3&&x>=points[node]){x=points[node];waiting=true;message='피코: '+(node+1)+'번 신호 · '+frequencies[targets[node]]+' 대역의 파형이 보여.'}
+      if(node<3&&x>=points[node]){x=points[node];waiting=true;message='피코: '+(node+1)+'번 신호 · '+['진폭이 일정해.','파형이 촘촘해.','진폭이 길게 늘어나.'][node]+' 주파수를 고르거나 정밀 분석을 해.'}
       if(battery<=0)finish(false);else if(node===3&&x>=875)finish(true);
     }
     info.textContent='피코 배터리 '+Math.max(0,Math.ceil(battery))+'% · 신호 '+node+'/3 · 진행 '+Math.min(100,Math.floor((x-75)/8))+'% | '+message;
