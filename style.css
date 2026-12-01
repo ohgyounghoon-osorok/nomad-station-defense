@@ -44,3 +44,5 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;backgr
 }
 
 #lobby .mission-summary{margin:4px 0;padding:10px 12px;border:1px solid #6b87a4;background:#233852;color:#dceafb;line-height:1.5;font-size:clamp(12px,1.3cqw,17px)}
+
+#lobby .stage-card{display:flex;align-items:center;gap:10px;min-width:240px;line-height:1.4}#lobby .stage-card img{width:100px;height:60px;object-fit:cover;image-rendering:pixelated;border:1px solid #7b98ad;flex:none}@media (orientation:portrait) and (max-width:700px){#lobby .stage-card img{width:88px;height:54px}}

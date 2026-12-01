@@ -128,3 +128,65 @@ function startRescue(){
   }
   requestAnimationFrame(frame);
 }
+
+// A separate Luke and Pico assignment unlocked after the quarry operation.
+function startRelaySurvey(){
+  running=false;lobby.replaceChildren();
+  const title=document.createElement('h2');title.textContent='SUB 02 · 중계기지 신호 추적';
+  const info=document.createElement('div'),cv=document.createElement('canvas'),bar=document.createElement('div');
+  cv.width=960;cv.height=360;cv.style.cssText='width:100%;height:0;flex:1;min-height:90px;image-rendering:pixelated';
+  bar.className='cards';lobby.append(title,info,cv,bar);
+  const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+  const frequencies=['저주파','중주파','고주파'],targets=[1,2,0],points=[270,520,760];
+  let x=75,battery=100,node=0,waiting=false,done=false,active=true,last=performance.now();
+  let message='피코: 신호 세 곳을 순서대로 분석할게.';
+  profile.surveyAttempts=(profile.surveyAttempts||0)+1;saveProfile();
+  function button(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b);return b}
+  const choices=frequencies.map((name,i)=>button(name,()=>{
+    if(!waiting||done)return;
+    if(i===targets[node]){
+      node++;waiting=false;message='피코: 신호를 포착했어! '+node+'/3';
+    }else{
+      battery=Math.max(0,battery-20);message='신호 간섭! 배터리 -20 · 피코: '+frequencies[targets[node]]+' 대역이야.';
+      if(battery<=0)finish(false);
+    }
+  }));
+  const scan=button('피코 정밀 분석 · 배터리 10',()=>{
+    if(!waiting||done||battery<10)return;
+    battery-=10;message='피코: 정답은 '+frequencies[targets[node]]+' 대역이야.';
+  });
+  button('긴급 귀환',()=>finish(false));
+  button('로비 복귀',()=>{active=false;showLobby('sub')});
+  function finish(success){
+    if(done)return;done=true;
+    if(success){profile.surveySuccesses=(profile.surveySuccesses||0)+1;
+      profile.surveyBestBattery=Math.max(profile.surveyBestBattery||0,Math.ceil(battery));
+      if(!profile.surveyCompleted){profile.surveyCompleted=true;profile.credits+=90;message='신호 추적 완료! 크레딧 +90'}
+      else message='재조사 완료 · 최초 보상 지급 완료';
+    }else message='조사 중단 · 보상 없음';
+    saveProfile();
+  }
+  function frame(t){
+    if(!active||!cv.isConnected)return;
+    const dt=Math.min(.05,(t-last)/1000);last=t;
+    if(!done&&!waiting){battery-=dt*.4;x+=dt*47;
+      if(node<3&&x>=points[node]){x=points[node];waiting=true;message='피코: '+(node+1)+'번 신호 · '+frequencies[targets[node]]+' 대역의 파형이 보여.'}
+      if(battery<=0)finish(false);else if(node===3&&x>=875)finish(true);
+    }
+    info.textContent='피코 배터리 '+Math.max(0,Math.ceil(battery))+'% · 신호 '+node+'/3 · 진행 '+Math.min(100,Math.floor((x-75)/8))+'% | '+message;
+    for(const b of choices)b.disabled=!waiting||done;
+    scan.disabled=!waiting||done||battery<10;
+    g.fillStyle='#263c58';g.fillRect(0,0,960,360);
+    const art=stageArt[2];if(art.complete&&art.naturalWidth)g.drawImage(art,0,0,960,360);
+    g.fillStyle='#463e4b';g.fillRect(0,300,960,60);
+    for(let i=0;i<3;i++){
+      g.fillStyle=i<node?'#76dbe2':i===node?'#ffc46d':'#707f96';
+      g.fillRect(points[i]-5,245,10,54);g.fillRect(points[i]-22,240,44,8);
+      g.font='bold 15px sans-serif';g.fillText(String(i+1),points[i]-5,234);
+    }
+    if(luke.complete&&luke.naturalWidth)g.drawImage(luke,x-25,240,58,60);
+    if(pico.complete&&pico.naturalWidth)g.drawImage(pico,x-64,230+Math.sin(t/200)*5,38,38);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
